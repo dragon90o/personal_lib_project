@@ -23,3 +23,6 @@ lameenc>=1.7
 
 # Kokoro, the voices picked in the library besides Piper (voices.py)
 kokoro-onnx>=0.4
+
+# The QR code of "Send to phone" (phone.py); pure Python, nothing else with it
+segno>=1.6

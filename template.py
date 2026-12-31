@@ -59,6 +59,7 @@ var UI_TEXT = {
     read: "Read", pause: "Pause", bookmark: "paragraph {n} of {total}",
     downloadingVoiceShort: "downloading the voice… {p} % (only the first time)",
     noAudio: "no audio: start server.py ({message})",
+    contents: "Contents", noHeadings: "No chapters were found in this book.",
     search: "search the book (Ctrl+F)", searchPlaceholder: "Search the book…",
     noMatches: "nothing found", matches: "{n} of {total}", pageShort: "p. {n}",
     prevMatch: "previous match (Shift+Enter)", nextMatch: "next match (Enter)",
@@ -67,6 +68,12 @@ var UI_TEXT = {
     mp3Failed: "Could not make the MP3", mp3Interrupted: "The MP3 was interrupted",
     retry: "Retry", err_exporting: "“{name}” is already being exported",
     audios: "Audios", saveMp3: "Save", deleteMp3: "delete the MP3",
+    toPhone: "Send to phone", toPhoneTitle: "“{name}” to your phone",
+    toPhone1: "Download the ReadAloud app", toPhone2: "Scan the code, on the same wifi", toPhone3: "Listen on your phone",
+    toPhoneAsk: "If Windows asks about the network, choose “Allow”.",
+    toPhoneWaiting: "Waiting for the phone…", toPhoneSending: "Sending… {p} %",
+    toPhoneDone: "Done: it is on your phone", toPhoneOff: "The code has expired. Close this and send it again.",
+    close: "Close", err_no_wifi: "This computer is not connected to a wifi or network.",
     confirmDeleteMp3: "Delete the MP3 of “{name}”? You can make it again.",
     coffee: "Like ReadAloud? Buy me a coffee ☕", coffeeShort: "Buy me a coffee",
     coffeeAsk: "Did listening to your PDF help?",
@@ -130,6 +137,7 @@ var UI_TEXT = {
     read: "Vorlesen", pause: "Pause", bookmark: "Absatz {n} von {total}",
     downloadingVoiceShort: "Stimme wird heruntergeladen … {p} % (nur beim ersten Mal)",
     noAudio: "kein Ton: starte server.py ({message})",
+    contents: "Inhalt", noHeadings: "In diesem Buch wurden keine Kapitel gefunden.",
     search: "im Buch suchen (Strg+F)", searchPlaceholder: "Im Buch suchen …",
     noMatches: "nichts gefunden", matches: "{n} von {total}", pageShort: "S. {n}",
     prevMatch: "vorheriger Treffer (Umschalt+Enter)", nextMatch: "nächster Treffer (Enter)",
@@ -138,6 +146,12 @@ var UI_TEXT = {
     mp3Failed: "Das MP3 konnte nicht erstellt werden", mp3Interrupted: "Das MP3 wurde unterbrochen",
     retry: "Erneut versuchen", err_exporting: "„{name}“ wird schon exportiert",
     audios: "Audios", saveMp3: "Speichern", deleteMp3: "das MP3 löschen",
+    toPhone: "Ans Handy senden", toPhoneTitle: "„{name}“ auf dein Handy",
+    toPhone1: "Lade die ReadAloud-App", toPhone2: "Scanne den Code, im selben WLAN", toPhone3: "Hör es auf deinem Handy",
+    toPhoneAsk: "Wenn Windows nach dem Netzwerk fragt, wähle „Zulassen“.",
+    toPhoneWaiting: "Warte auf das Handy …", toPhoneSending: "Wird gesendet … {p} %",
+    toPhoneDone: "Fertig: Es ist auf deinem Handy", toPhoneOff: "Der Code ist abgelaufen. Schließ das Fenster und sende es noch einmal.",
+    close: "Schließen", err_no_wifi: "Dieser Computer ist mit keinem WLAN oder Netzwerk verbunden.",
     confirmDeleteMp3: "Das MP3 von „{name}“ löschen? Du kannst es wieder erstellen.",
     coffee: "Gefällt dir ReadAloud? Lad mich auf einen Kaffee ein ☕", coffeeShort: "Lad mich auf einen Kaffee ein",
     coffeeAsk: "Hat es dir geholfen, dein PDF zu hören?",
@@ -201,6 +215,7 @@ var UI_TEXT = {
     read: "Leer", pause: "Pausa", bookmark: "párrafo {n} de {total}",
     downloadingVoiceShort: "descargando la voz… {p} % (solo la primera vez)",
     noAudio: "sin audio: inicia server.py ({message})",
+    contents: "Índice", noHeadings: "No se encontraron capítulos en este libro.",
     search: "buscar en el libro (Ctrl+F)", searchPlaceholder: "Buscar en el libro…",
     noMatches: "no se encontró nada", matches: "{n} de {total}", pageShort: "p. {n}",
     prevMatch: "resultado anterior (Mayús+Enter)", nextMatch: "resultado siguiente (Enter)",
@@ -209,6 +224,12 @@ var UI_TEXT = {
     mp3Failed: "No se pudo crear el MP3", mp3Interrupted: "El MP3 se interrumpió",
     retry: "Reintentar", err_exporting: "“{name}” ya se está exportando",
     audios: "Audios", saveMp3: "Guardar", deleteMp3: "borrar el MP3",
+    toPhone: "Enviar al celular", toPhoneTitle: "“{name}” a tu celular",
+    toPhone1: "Descarga la app ReadAloud", toPhone2: "Escanea el código, en el mismo wifi", toPhone3: "Escúchalo en tu celular",
+    toPhoneAsk: "Si Windows pregunta por la red, elige «Permitir».",
+    toPhoneWaiting: "Esperando al celular…", toPhoneSending: "Enviando… {p} %",
+    toPhoneDone: "Listo: ya está en tu celular", toPhoneOff: "El código caducó. Cierra esto y envíalo otra vez.",
+    close: "Cerrar", err_no_wifi: "Este computador no está conectado a un wifi o red.",
     confirmDeleteMp3: "¿Borrar el MP3 de “{name}”? Puedes crearlo otra vez.",
     coffee: "¿Te sirve ReadAloud? Invítame un café ☕", coffeeShort: "Invítame un café",
     coffeeAsk: "¿Te sirvió escuchar tu PDF?",
@@ -497,8 +518,29 @@ button:disabled { opacity: .4; cursor: default; }
 
 /* the search panel. the browser's own Ctrl+F only sees the page on screen,
    since the others are display: none, so the book is searched here instead */
-#search .icon { width: 1.1em; height: 1.1em; vertical-align: -.2em; }
+#search .icon, #contents .icon { width: 1.1em; height: 1.1em; vertical-align: -.2em; }
 .panel.find { width: 24rem; max-height: 70vh; grid-template-rows: auto auto 1fr; }
+/* the chapters, the same list as ☰ in the phone app: the headings found when the
+   book was prepared, with the one being read marked */
+.panel.chapters { width: 24rem; max-width: calc(100vw - 1.8rem); box-sizing: border-box; max-height: 70vh; grid-template-rows: auto 1fr; }
+.chapters h2 { margin: 0; font-size: 1.05rem; color: inherit; }
+.chapters ol { list-style: none; margin: 0; padding: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #3a404a transparent; }
+.chapters button {
+  display: flex;
+  width: 100%;
+  gap: .8rem;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: .5rem;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  text-align: left;
+  line-height: 1.4;
+}
+.chapters button:hover { background: #232833; }
+.chapters button.on { color: var(--accent, #00ff00); }
+.chapters .where { flex: none; color: #7d8590; font-variant-numeric: tabular-nums; }
 .find .row { display: flex; gap: .4rem; align-items: center; }
 .find input[type=search] {
   flex: 1;
@@ -536,6 +578,7 @@ button:disabled { opacity: .4; cursor: default; }
   <span class="spacer"></span>
   <span id="notice"></span>
   <button id="search" title="search the book (Ctrl+F)" data-t-title="search">@ICON:search@</button>
+  <button id="contents" title="Contents" data-t-title="contents">@ICON:menu@</button>
   <button id="colors" title="colors" data-t-title="colors">@ICON:palette@</button>
   <button id="smaller" title="smaller text" data-t-title="smaller">A-</button>
   <button id="bigger" title="bigger text" data-t-title="bigger">A+</button>
@@ -559,6 +602,11 @@ button:disabled { opacity: .4; cursor: default; }
   </div>
   <span class="count" id="match-count"></span>
   <ol id="results"></ol>
+</div>
+
+<div class="panel chapters" id="chapters" hidden>
+  <h2 data-t="contents">Contents</h2>
+  <ol id="chapter-list"></ol>
 </div>
 
 <main><!--BODY--></main>
@@ -1083,15 +1131,124 @@ find.addEventListener("click", function (e) { e.stopPropagation(); });
 // the colors button closes it, as a click anywhere else closes the colors
 document.getElementById("colors").addEventListener("click", function () { find.hidden = true; });
 
+// the chapters. A heading is only a line in another font, so in many books every
+// term in bold is one too: when the book numbers its sections, only those count,
+// and only in order (a numbered list also starts with "1."). Returns
+// [{i: block to go to, text, level}]
+var CHAPTER_WORD = /^(kapitel|lektion|chapter|lesson|unit|part|teil|cap[ií]tulo|lecci[oó]n|parte|appendix|anhang|anexo)\\s+(\\d{1,2}|[a-z])(?![\\wà-ÿ])/i;
+function findChapters() {
+  var heads = [], times = {};
+  blocks.forEach(function (b, i) {
+    if (b.tagName !== "H3") return;
+    var text = b.textContent.trim();
+    heads.push({ i: i, text: text });
+    times[text] = (times[text] || 0) + 1;
+  });
+  function isHead(i) { return blocks[i] && blocks[i].tagName === "H3"; }
+  // a long title goes on in the next line, which is a heading of its own
+  function whole(h) {
+    var text = h.text, last = h.text, i = h.i + 1;
+    while (last.length >= 28 && i <= h.i + 3 && isHead(i) && !/^\\d/.test(blocks[i].textContent)) {
+      last = blocks[i++].textContent.trim();
+      text += " " + last;
+    }
+    return text;
+  }
+  var words = [], dotted = [], plain = [], lastDotted = null, lastPlain = 0, orphan = false;
+  heads.forEach(function (h) {
+    var m = CHAPTER_WORD.exec(h.text);
+    if (m) { words.push({ i: h.i, text: h.text, level: 0, n: m[2] }); return; }
+    m = /^(\\d{1,2}(?:\\.\\d{1,2})+)\\.?\\s+\\S/.exec(h.text);
+    if (m) {
+      var n = m[1].split(".").map(Number), k = 0;
+      if (lastDotted) while (k < n.length && n[k] === lastDotted[k]) k++;
+      if (lastDotted && (k >= n.length || n[k] < (lastDotted[k] || 0))) return;
+      if (n[0] !== lastPlain) orphan = true;
+      lastDotted = n;
+      dotted.push({ i: h.i, text: whole(h), level: n.length - 1, n: n });
+      return;
+    }
+    m = /^(\\d{1,2})\\.?\\s+\\S/.exec(h.text);
+    if (m && +m[1] > lastPlain && +m[1] <= lastPlain + 2) {
+      lastPlain = +m[1];
+      plain.push({ i: h.i, text: whole(h), level: 0 });
+    }
+  });
+  // sections 1.1, 1.2 with no "1." over them: the "1." found are lists
+  if (orphan) plain = [];
+  // "Lektion 1" is often only in the printed contents: it leads to its 1.1
+  var seen = {};
+  words.forEach(function (w) {
+    dotted.some(function (d) {
+      if (String(d.n[0]) !== w.n || d.i < w.i) return false;
+      w.i = d.i;
+      return true;
+    });
+    seen[w.text] = w;
+  });
+  words = Object.keys(seen).map(function (t) { return seen[t]; });
+  var found = words.concat(plain, dotted).sort(function (a, b) { return a.i - b.i || a.level - b.level; });
+  if (found.length >= 3) return found;
+  // no numbers: every heading, less what repeats on each page, loose code and
+  // whole paragraphs in bold (several headings in a row)
+  return heads.filter(function (h) {
+    var from = h.i, to = h.i;
+    while (isHead(from - 1)) from--;
+    while (isHead(to + 1)) to++;
+    return times[h.text] === 1 && to - from < 3 && h.text.length <= 90 && !/^\\d+:|^[a-zà-ÿ]|[,;-]$/.test(h.text);
+  }).map(function (h) { return { i: h.i, text: h.text, level: 0 }; });
+}
+
+// drawn on opening, so the one being read is the right one
+var chapters = document.getElementById("chapters");
+function openChapters() {
+  panel.hidden = true;
+  if (!find.hidden) closeFind();
+  var list = document.getElementById("chapter-list"), here = null;
+  list.textContent = "";
+  findChapters().forEach(function (c) {
+    var i = c.i, li = document.createElement("li"), go = document.createElement("button");
+    var name = document.createElement("span"), where = document.createElement("span");
+    name.textContent = c.text;
+    if (c.level) go.style.paddingLeft = .5 + c.level + "rem";
+    where.className = "where";
+    // books prepared long ago have no pages
+    var sheet = blocks[i].closest(".page");
+    where.textContent = sheet ? sheet.getAttribute("data-page") : "";
+    go.append(name, where);
+    go.onclick = function () {
+      chapters.hidden = true;
+      if (playing) playBlock(i); else goTo(i, true);
+    };
+    if (i <= current) here = go;
+    li.append(go);
+    list.append(li);
+  });
+  if (!list.children.length) list.textContent = tr("noHeadings");
+  chapters.hidden = false;
+  if (here) { here.classList.add("on"); here.scrollIntoView({ block: "center" }); }
+}
+document.getElementById("contents").onclick = function (e) {
+  e.stopPropagation();
+  if (chapters.hidden) openChapters(); else chapters.hidden = true;
+};
+chapters.addEventListener("click", function (e) { e.stopPropagation(); });
+document.addEventListener("click", function () { chapters.hidden = true; });
+["colors", "search"].forEach(function (id) {
+  document.getElementById(id).addEventListener("click", function () { chapters.hidden = true; });
+});
+
 document.addEventListener("keydown", function (e) {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") {
     e.preventDefault();
+    chapters.hidden = true;
     openFind();
     return;
   }
   // typing in the search box is not a command for the reader
   if (e.target.tagName === "INPUT") return;
-  if (e.key === "Escape" && !find.hidden) closeFind();
+  if (e.key === "Escape" && !chapters.hidden) chapters.hidden = true;
+  else if (e.key === "Escape" && !find.hidden) closeFind();
   else if (e.key === " ") { e.preventDefault(); play(); }
   else if (e.key === "ArrowRight") step(1);
   else if (e.key === "ArrowLeft") step(-1);
@@ -1130,7 +1287,7 @@ SHELF = """<!DOCTYPE html>
   --border: #262a31;
   --card: #1b1f26;
   --card-hover: #232833;
-  /* the green of dravvt (the brand, as on dravvt.com in dark mode) instead of
+  /* the green of ReadAloud instead of
      the old folder yellow and soft green */
   /* --folder: #c9a55a; */
   /* --accent: #8fbf8f; */
@@ -1412,6 +1569,29 @@ a.book:hover { background: var(--card-hover); transform: translateY(-2px); }
 .audios .icon { width: 16px; height: 16px; fill: none; stroke-width: 2; color: inherit; }
 .audios .del-mp3 { padding: .45rem; color: var(--muted); }
 .audios .del-mp3:hover { color: var(--error); }
+/* "Send to phone" */
+#phone {
+  width: min(24rem, calc(100vw - 2rem));
+  box-sizing: border-box;
+  padding: 1.5rem;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  text-align: center;
+}
+#phone::backdrop { background: #000a; }
+#phone h2 { margin: 0 0 .7rem; font-size: 1.05rem; line-height: 1.3; overflow-wrap: anywhere; }
+#phone p { margin: .6rem 0 0; font-size: .88rem; line-height: 1.4; }
+/* the code gives way on a low window, so everything fits without scrolling */
+#phone-qr svg { display: block; width: clamp(8.5rem, calc(100vh - 23.5rem), 15rem); height: auto; max-width: 100%; margin: 0 auto; border-radius: 10px; }
+#phone ol { margin: .8rem 0 0; padding-left: 1.4rem; text-align: left; font-size: .92rem; line-height: 1.4; }
+#phone li + li { margin-top: .3rem; }
+#phone li::marker { color: var(--accent); font-weight: 700; }
+#phone .phone-bar { height: 6px; margin-top: .8rem; border-radius: 3px; background: var(--border); overflow: hidden; }
+#phone-fill { display: block; height: 100%; width: 0; background: var(--accent); }
+#phone #phone-state { color: var(--accent); font-variant-numeric: tabular-nums; }
+#phone button { margin-top: .8rem; width: 100%; }
 /* errors or suggestions, at the bottom, in a box like "Add a book" */
 .feedback {
   background: var(--card);
@@ -1487,7 +1667,7 @@ button:hover { background: #2b3140; }
 #message { min-height: 1.2em; font-size: .9rem; }
 #message.bad { color: var(--error); }
 #message.good { color: var(--accent); }
-/* 〰 dravvt · year, small, bottom right */
+/* 〰 Mantisbit · year, small, bottom right */
 footer.brand {
   position: fixed;
   right: 1.25rem;
@@ -1615,7 +1795,7 @@ footer.brand path { fill: none; stroke: var(--folder); stroke-width: 8; stroke-l
   </section>
 
   <section class="tab" id="tab-help" hidden>
-  <!-- errors and suggestions: server.py passes them to dravvt.com, which mails
+  <!-- errors and suggestions: server.py passes them to mantisbit.com, which mails
        them. The email is optional, only to be able to answer -->
   <h2 data-t="feedbackTitle">Errors or suggestions</h2>
   <form class="feedback" id="feedback">
@@ -1635,14 +1815,14 @@ footer.brand path { fill: none; stroke: var(--folder); stroke-width: 8; stroke-l
   </section>
 </main>
 
-<!-- signature, the same as the footer of dravvt.com: the green wave, the
+<!-- signature, the mark of mantisbit.com: the wave in green, the
      name and the year, small in the bottom corner -->
 <footer class="brand">
-  <!-- to the projects on dravvt.com, where ReadAloud is, in the language of
+  <!-- to the projects on mantisbit.com, where ReadAloud is, in the language of
        the interface (set below; English until then) -->
-  <a id="brand-link" href="https://dravvt.com/projects" target="_blank" rel="noopener">
+  <a id="brand-link" href="https://mantisbit.com/projects" target="_blank" rel="noopener">
     <svg viewBox="0 0 40 30" aria-hidden="true"><path d="M 4 15 Q 12 4 20 15 Q 28 26 36 15"></path></svg>
-    <span>dravvt</span>
+    <span>Mantisbit</span>
   </a>
   <span>·</span>
   <span id="year"></span>
@@ -1652,6 +1832,23 @@ footer.brand path { fill: none; stroke: var(--folder); stroke-width: 8; stroke-l
 <template id="folder">@ICON:folder@</template>
 <template id="trash">@ICON:trash-2@</template>
 <template id="download-icon">@ICON:download@</template>
+<template id="phone-icon">@ICON:smartphone@</template>
+
+<!-- an MP3 to the phone: the QR of an address that only works on this wifi and
+     only while this is open (phone.py) -->
+<dialog id="phone">
+  <h2 id="phone-title"></h2>
+  <div id="phone-qr"></div>
+  <ol>
+    <li data-t="toPhone1">Download the ReadAloud app</li>
+    <li data-t="toPhone2">Scan the code, on the same wifi</li>
+    <li data-t="toPhone3">Listen on your phone</li>
+  </ol>
+  <p class="hint" id="phone-note" data-t="toPhoneAsk" hidden></p>
+  <div class="phone-bar"><i id="phone-fill"></i></div>
+  <p id="phone-state" role="status"></p>
+  <button id="phone-close" data-t="close">Close</button>
+</dialog>
 
 <!-- the interface in the chosen or the Windows language (I18N at the top of
      this file). @SYSLANG@ is filled in by the server on every request -->
@@ -1664,10 +1861,10 @@ document.documentElement.lang = UI_LANG;
 // the book pages follow whatever the library settled on
 rememberLang(UI_LANG);
 // the year of the signature at the bottom, never out of date
-document.getElementById("year").textContent = new Date().getFullYear();
-// dravvt.com/projects is the English one; Spanish and German carry their prefix
+document.getElementById("year").textContent = Math.max(2027, new Date().getFullYear());
+// mantisbit.com/projects is the English one; Spanish and German carry their prefix
 document.getElementById("brand-link").href =
-  "https://dravvt.com" + (UI_LANG === "en" ? "" : "/" + UI_LANG) + "/projects";
+  "https://mantisbit.com" + (UI_LANG === "en" ? "" : "/" + UI_LANG) + "/projects";
 
 // EN · DE · ES in the corner: another language for the whole interface
 (function () {
@@ -1684,6 +1881,7 @@ document.getElementById("brand-link").href =
 var FOLDER = document.getElementById("folder").innerHTML;
 var TRASH = document.getElementById("trash").innerHTML;
 var DOWNLOAD_ICON = document.getElementById("download-icon").innerHTML;
+var PHONE_ICON = document.getElementById("phone-icon").innerHTML;
 // var LANGUAGES = { en: "English", de: "German" };
 // the name of a book's language, in the language of the interface
 function languageName(code) { return tr("lang_" + code) === "lang_" + code ? code : tr("lang_" + code); }
@@ -1943,6 +2141,12 @@ function drawAudios(books) {
     };
     controls.appendChild(save);
 
+    var send = document.createElement("button");
+    send.innerHTML = PHONE_ICON;
+    send.appendChild(document.createTextNode(tr("toPhone")));
+    send.onclick = function () { toPhone(b.name); };
+    controls.appendChild(send);
+
     var del = document.createElement("button");
     del.className = "del-mp3";
     del.title = tr("deleteMp3");
@@ -2040,6 +2244,46 @@ function playerControls(player) {
   return box;
 }
 
+// the QR of one MP3, and under it how the phone is getting on. Closing it, by
+// the button or with Esc, also closes the door on the network
+var phoneTimer = null, phoneSince = 0;
+function toPhone(name) {
+  fetch("/phone", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: name })
+  })
+    .then(function (r) {
+      return r.json().then(function (body) {
+        if (!r.ok) throw new Error(trError(body, r.status));
+        document.getElementById("phone-title").textContent = tr("toPhoneTitle", { name: pretty(name) });
+        document.getElementById("phone-qr").innerHTML = body.qr;
+        phoneSince = Date.now();
+        phoneState({ state: "waiting", percent: 0 });
+        document.getElementById("phone").showModal();
+        clearInterval(phoneTimer);
+        phoneTimer = setInterval(function () {
+          fetch("/phone").then(function (r) { return r.json(); }).then(phoneState).catch(function () {});
+        }, 1000);
+      });
+    })
+    // not say(): its line is on the Books tab, which is hidden here
+    .catch(function (err) { alert(err.message); });
+}
+function phoneState(s) {
+  var text = { waiting: "toPhoneWaiting", sending: "toPhoneSending", done: "toPhoneDone", off: "toPhoneOff" }[s.state];
+  document.getElementById("phone-state").textContent = tr(text, { p: s.percent });
+  document.getElementById("phone-fill").style.width = s.percent + "%";
+  // half a minute and no phone: the usual cause is Windows blocking the network
+  var stuck = s.state === "waiting" && Date.now() - phoneSince > 30000 && /Windows/.test(navigator.userAgent);
+  document.getElementById("phone-note").hidden = !stuck;
+}
+document.getElementById("phone-close").onclick = function () { document.getElementById("phone").close(); };
+document.getElementById("phone").addEventListener("close", function () {
+  clearInterval(phoneTimer);
+  fetch("/phone-stop", { method: "POST" });
+});
+
 function deleteMp3(name) {
   fetch("/delete-mp3", {
     method: "POST",
@@ -2056,7 +2300,7 @@ function deleteMp3(name) {
 }
 
 
-// errors or suggestions: the server passes them on to dravvt.com
+// errors or suggestions: the server passes them on to mantisbit.com
 document.getElementById("feedback").onsubmit = function (e) {
   e.preventDefault();
   var message = document.getElementById("fb-message");

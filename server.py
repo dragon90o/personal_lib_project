@@ -54,6 +54,8 @@ from book import VOICES, DEFAULT_LANGUAGE, generate_html, refresh
 from template import SHELF
 # the voices to choose from in the library (Piper and Kokoro), see voices.py
 import voices
+# an MP3 handed to a phone on the same wifi, see phone.py
+import phone
 
 PORT = 8765
 LIBRARY = "books"
@@ -62,7 +64,7 @@ VOICES_URL = "https://huggingface.co/rhasspy/piper-voices/resolve/main"
 # errors and suggestions from the library page go here, and from there by mail
 # to the author. It is this server that sends them, not the page: no CORS
 # between localhost and the site, and no key of any kind in the program
-FEEDBACK_URL = "https://dravvt.com/api/readaloud-feedback"
+FEEDBACK_URL = "https://mantisbit.com/api/readaloud-feedback"
 # one download of a given voice at a time; see ensure_voice()
 DOWNLOAD_LOCK = threading.Lock()
 # the voice being downloaded right now, for the pages to show: without a
@@ -145,6 +147,7 @@ PAUSE_MS = 400
 # the mp3 is always called this, inside the book's folder like index.html: with
 # the book's name it would be there twice, and long titles pass Windows' 260
 MP3 = "audio.mp3"
+MP3_KBPS = 64
 
 
 def library():
@@ -274,10 +277,10 @@ SILENCE = 180
 
 def busy():
     """Something that must not be cut off: a book being prepared, an MP3
-    being made, a voice downloading."""
+    being made, a voice downloading, an MP3 on its way to a phone."""
     return (any(j == "building" for j in JOBS.values())
             or any(isinstance(e, dict) for e in EXPORTS.values())
-            or bool(DOWNLOAD) or KOKORO_LOCK.locked())
+            or bool(DOWNLOAD) or KOKORO_LOCK.locked() or phone.sending())
 
 
 def watch_pages():
@@ -598,7 +601,7 @@ def export(name, fast=False):
         encoder = lameenc.Encoder()
         encoder.set_in_sample_rate(rate)
         encoder.set_channels(1)
-        encoder.set_bit_rate(64)  # it is a voice; 64 kbps is plenty
+        encoder.set_bit_rate(MP3_KBPS)  # it is a voice; 64 kbps is plenty
         encoder.set_quality(2)
         pause = bytes(2 * rate * PAUSE_MS // 1000)
         print("exporting %s to mp3 with %s (%d paragraphs) ..." % (name, v["name"], len(texts)))
@@ -694,6 +697,8 @@ class Reader(SimpleHTTPRequestHandler):
         GET  /voices    the voices of each language and which one is chosen
         GET  /voice-sample/<id>.mp3   a voice's bundled 12 s sample
         POST /voices    {"language": ..., "id": ...} read that language with it
+        POST /phone     {"name": ...} its mp3 to a phone: the QR (phone.py)
+        GET  /phone     how that is going; POST /phone-stop ends it
     """
 
     def end_headers(self):
@@ -766,6 +771,8 @@ class Reader(SimpleHTTPRequestHandler):
                 "download": DOWNLOAD,
                 "errors": VOICE_ERRORS,
             })
+        elif path == "/phone":
+            self.json(200, phone.status())
         elif path == "/alive":
             # a page saying it is (still) open, see watch_pages()
             PAGES["seen"] = time.monotonic()
@@ -870,6 +877,11 @@ class Reader(SimpleHTTPRequestHandler):
             self.feedback()
         elif parts.path == "/voices":
             self.choose_voice()
+        elif parts.path == "/phone":
+            self.to_phone()
+        elif parts.path == "/phone-stop":
+            phone.stop()
+            self.json(200, {"ok": True})
         elif parts.path == "/bye":
             # a page closing (sendBeacon on pagehide), see watch_pages()
             PAGES["open"].discard(query.get("id", [""])[0][:40])
@@ -927,7 +939,7 @@ class Reader(SimpleHTTPRequestHandler):
 
     def feedback(self):
         """An error or a suggestion written on the library page, passed on to
-        dravvt.com, which mails it. Besides what the person wrote, only the
+        mantisbit.com, which mails it. Besides what the person wrote, only the
         system and the interface language go along: nothing about the books."""
         length = int(self.headers.get("Content-Length", 0))
         try:
@@ -1006,6 +1018,29 @@ class Reader(SimpleHTTPRequestHandler):
             self.json(500, error_body(e))
             return
         self.json(200, {"name": name})
+
+    def to_phone(self):
+        """Offer a book's mp3 to a phone on the same wifi, see phone.py."""
+        length = int(self.headers.get("Content-Length", 0))
+        try:
+            name = str(json.loads(self.rfile.read(length) or b"{}").get("name", ""))
+            file = os.path.join(LIBRARY, name, MP3)
+            # only names on the shelf, never a path, as in delete()
+            if name not in library() or not os.path.isfile(file):
+                raise UserError("no_book", "there is no such book")
+            # the name as the shelf shows it (pretty() in template.py)
+            # the mp3 is made at a steady MP3_KBPS, so its size says how long it is
+            secs = round(os.path.getsize(file) * 8 / (MP3_KBPS * 1000))
+            lang = language_of(os.path.join(LIBRARY, name, "index.html"))
+            offer = phone.share(os.path.abspath(file), name.replace("_", " "), lang, secs)
+        except ValueError as e:
+            self.json(400, error_body(e))
+            return
+        except OSError as e:
+            print("cannot share with a phone: %s" % e)
+            self.json(503, error_body(UserError("no_wifi", "this computer is not on a network")))
+            return
+        self.json(200, offer)
 
     def tts(self, language):
         length = int(self.headers.get("Content-Length", 0))
